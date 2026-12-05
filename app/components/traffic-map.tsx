@@ -18,16 +18,20 @@ export type AdsbAircraft = {
     track?: number;
 };
 
-const TILE_LAYERS: Record<Theme, { url: string; attribution: string }> = {
+// CARTO's free anonymous basemaps.cartocdn.com tiles now require an
+// account/API key and show a "get your API key" watermark without one.
+// Plain OpenStreetMap tiles need no key under any circumstance; the night
+// theme fakes a dark basemap with a CSS filter instead of a second
+// provider, since OSM doesn't offer a free dark raster style.
+const TILE_LAYERS: Record<Theme, { url: string; attribution: string; className?: string }> = {
     day: {
-        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     },
     night: {
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        className: 'invert hue-rotate-180 brightness-95 contrast-[0.9]',
     },
 };
 
@@ -77,7 +81,7 @@ const TrafficMap = ({ center, aircraft, theme }: TrafficMapProps) => {
     return (
         <MapContainer center={center} zoom={9} style={{ height: '500px', width: '100%' }}>
             <RecenterMap center={center} />
-            <TileLayer url={tiles.url} attribution={tiles.attribution} />
+            <TileLayer key={theme} url={tiles.url} attribution={tiles.attribution} className={tiles.className} />
             <Marker position={center} icon={airportIcon(colors.airport)}>
                 <Popup>Airport</Popup>
             </Marker>
